@@ -1,0 +1,124 @@
+{
+  "files": {
+    "index.js": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": "name",
+          "startLine": 8,
+          "endLine": 44
+        }
+      ],
+      "imports": [
+        "utils.js",
+        "sorting.js"
+      ]
+    },
+    "sorting.js": {
+      "functions": [
+        {
+          "name": "defaultCompare",
+          "parameters": "a, b",
+          "startLine": 7,
+          "endLine": 11
+        },
+        {
+          "name": "partition",
+          "parameters": "arr, low, high, compare",
+          "startLine": 21,
+          "endLine": 34
+        },
+        {
+          "name": "quickSort",
+          "parameters": "arr, low = 0, high = arr.length - 1, compare = defaultCompare",
+          "startLine": 44,
+          "endLine": 52
+        }
+      ],
+      "imports": []
+    },
+    "test_sort.js": {
+      "functions": [],
+      "imports": [
+        "sorting.js"
+      ]
+    },
+    "utils.js": {
+      "functions": [
+        {
+          "name": "greet",
+          "parameters": "name",
+          "startLine": 6,
+          "endLine": 8
+        },
+        {
+          "name": "calculateSum",
+          "parameters": "a, b",
+          "startLine": 16,
+          "endLine": 18
+        },
+        {
+          "name": "subtract",
+          "parameters": "a, b",
+          "startLine": 26,
+          "endLine": 28
+        },
+        {
+          "name": "multiply",
+          "parameters": "a, b",
+          "startLine": 36,
+          "endLine": 38
+        },
+        {
+          "name": "divide",
+          "parameters": "a, b",
+          "startLine": 46,
+          "endLine": 51
+        },
+        {
+          "name": "square",
+          "parameters": "a",
+          "startLine": 58,
+          "endLine": 60
+        },
+        {
+          "name": "power",
+          "parameters": "a, b",
+          "startLine": 68,
+          "endLine": 70
+        },
+        {
+          "name": "tokenize",
+          "parameters": "expression",
+          "startLine": 77,
+          "endLine": 107
+        },
+        {
+          "name": "infixToPostfix",
+          "parameters": "tokens",
+          "startLine": 114,
+          "endLine": 156
+        },
+        {
+          "name": "evaluatePostfix",
+          "parameters": "postfixTokens",
+          "startLine": 163,
+          "endLine": 187
+        },
+        {
+          "name": "parseAndCalculate",
+          "parameters": "expression",
+          "startLine": 194,
+          "endLine": 198
+        }
+      ],
+      "imports": []
+    },
+    "verify.js": {
+      "functions": [],
+      "imports": [
+        "utils.js"
+      ]
+    }
+  }
+}

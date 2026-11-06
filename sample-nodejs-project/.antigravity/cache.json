@@ -1,0 +1,140 @@
+{
+  "scannerEnv": "docker:sample-nodejs-project-app-1",
+  "functions": [
+    {
+      "file": "index.js",
+      "name": "main",
+      "params": "name",
+      "startLine": 8,
+      "endLine": 44,
+      "duty": "Serves as the main entry point to demonstrate mathematical calculations and quicksort algorithm functionality. It accepts command line arguments to parse and evaluate mathematical expressions or prints predefined math and sorting demos.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "sorting.js",
+      "name": "defaultCompare",
+      "params": "a, b",
+      "startLine": 7,
+      "endLine": 11,
+      "duty": "Compares two values (numbers or strings) to determine their relative ordering. It returns -1 if the first value is smaller, 1 if it is larger, and 0 if they are equal.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "sorting.js",
+      "name": "partition",
+      "params": "arr, low, high, compare",
+      "startLine": 21,
+      "endLine": 34,
+      "duty": "Partitions a subarray in-place around a pivot element chosen as the last element. It uses a custom comparison function to rearrange elements and returns the partition index of the pivot.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "sorting.js",
+      "name": "quickSort",
+      "params": "arr, low = 0, high = arr.length - 1, compare = defaultCompare",
+      "startLine": 44,
+      "endLine": 52,
+      "duty": "Recursively sorts an array in-place using the quicksort algorithm and a custom or default comparison function. It returns the sorted array.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "greet",
+      "params": "name",
+      "startLine": 6,
+      "endLine": 8,
+      "duty": "Returns a welcome greeting string addressed to the user by their name.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "calculateSum",
+      "params": "a, b",
+      "startLine": 16,
+      "endLine": 18,
+      "duty": "Returns the mathematical sum of two numbers.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "subtract",
+      "params": "a, b",
+      "startLine": 26,
+      "endLine": 28,
+      "duty": "Returns the difference after subtracting the second number from the first.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "multiply",
+      "params": "a, b",
+      "startLine": 36,
+      "endLine": 38,
+      "duty": "Returns the product of multiplying two numbers together.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "divide",
+      "params": "a, b",
+      "startLine": 46,
+      "endLine": 51,
+      "duty": "Returns the quotient of dividing the first number by the second, throwing an error if the divisor is zero.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "square",
+      "params": "a",
+      "startLine": 58,
+      "endLine": 60,
+      "duty": "Returns the square of a single number.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "power",
+      "params": "a, b",
+      "startLine": 68,
+      "endLine": 70,
+      "duty": "Returns the base number raised to the exponent power.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "tokenize",
+      "params": "expression",
+      "startLine": 77,
+      "endLine": 107,
+      "duty": "Splits a mathematical expression string into an array of string tokens including numbers, operators, and parentheses, ignoring whitespace.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "infixToPostfix",
+      "params": "tokens",
+      "startLine": 114,
+      "endLine": 156,
+      "duty": "Converts an array of infix mathematical tokens to postfix (Reverse Polish Notation) using the Shunting-yard algorithm. It respects operator precedence and associativity rules.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "evaluatePostfix",
+      "params": "postfixTokens",
+      "startLine": 163,
+      "endLine": 187,
+      "duty": "Evaluates a postfix (Reverse Polish Notation) expression using a stack. It returns the calculated numerical result, throwing an error on division by zero.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    },
+    {
+      "file": "utils.js",
+      "name": "parseAndCalculate",
+      "params": "expression",
+      "startLine": 194,
+      "endLine": 198,
+      "duty": "Parses, converts, and evaluates an infix mathematical expression string, returning the calculated numeric result.",
+      "lastScanned": "2026-06-01T07:53:15.000Z"
+    }
+  ]
+}
