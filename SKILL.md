@@ -1,19 +1,12 @@
 ---
 name: project-mapper
-description: Analyzes project architecture to generate a Mermaid.js diagram. Use this to orient the agent in a new codebase or to update documentation after code changes.
+description: Analyzes project architecture via zero-token AST scanning, bodyHash delta filtering, and deterministic 1-tier/2-tier Mermaid Markdown rendering. Use this to orient the agent in a new codebase or incrementally update documentation after code changes.
 ---
 # Goals
-1. Identify the primary language, scan for function definitions/parameters (including precise start and end line numbers), and produce a visual map.
-2. Ensure the scanner script (`scanner.js`, `scanner.py`, `scanner.go`, etc.) and its execution command match the project's technical stack.
-
-# Instructions
-1. Detect project language (Python, JS, TS, Go, etc.).
-2. If no scanner exists in `.antigravity/`, generate a custom scanner script (e.g., `scanner.js`, `scanner.py`) tailored for this stack that extracts function names, parameters, and precise line ranges (`startLine`, `endLine`).
-3. Run the scanner using its native runtime (e.g., `node`, `python`) to produce a JSON structure.
-4. Consult `.antigravity/cache.json` for existing descriptions.
-5. Generate short "Duties" for new functions.
-6. Render/Update the `DIAGRAM.md` Result Artifact with clickable file links that include line range fragments (e.g., `file:///path/to/file.ext#L10-L25`).
+1. Scan project source code (Python AST, JS/TS AST/state-machine, Go) at zero LLM token cost, extracting classes, HTTP routes, functions, parameters, `bodyHash`, docstrings, calls, and precise line ranges.
+2. Spend LLM tokens **only** on writing concise plain-English Duty descriptions for new or body-modified modules, classes, APIs, and public/complex functions (batch-read by file -> `.antigravity/duty_patch.json`).
+3. Deterministically render either a 1-tier `DIAGRAM.md` (small repos) or a 2-tier Static Markdown map (`DIAGRAM.md` index < 150 lines + `.antigravity/maps/<module>.md`) at zero LLM output token cost.
 
 # Commands
-- /create_function_diagram: Initialize the map and hidden script.
-- /update_diagram: Force a full project re-scan.
+- `/create_function_diagram`: Run full zero-token AST scan, batch-generate missing Duties into `duty_patch.json`, and deterministically render `DIAGRAM.md` (+ Tier-2 module maps).
+- `/update_diagram`: Run incremental `bodyHash` delta scan — auto-shift unchanged line numbers at 0 LLM tokens, describe only truly modified/new symbols, and re-render deterministically.

@@ -1,83 +1,50 @@
 ---
-description: Re-scan changed source files and update DIAGRAM.md with fresh function data and rich duty descriptions.
+description: Incrementally re-scan changed source files via bodyHash and deterministically update DIAGRAM.md with minimal LLM tokens.
 ---
 # Goals
-Refresh the architectural diagram by re-scanning only changed source files, generating LLM-written duty descriptions, and updating `DIAGRAM.md` efficiently — without touching the diagram if nothing changed.
+Keep `DIAGRAM.md` (and `.antigravity/maps/*.md`) 100% synchronized with source code while spending **0 LLM tokens** on unchanged or line-shifted functions, and only generating Duty descriptions for genuinely new or body-modified APIs/classes/functions.
 
 # Instructions
 
 ## Step 0 — Ask User Permission
 **Before doing anything**, ask the user:
-> "I will re-scan your source files and update `DIAGRAM.md`. Do you want to proceed?"
+> "I will re-scan your source files and incrementally update `DIAGRAM.md`. Do you want to proceed?"
 Stop here if the user declines.
 
-## Step 1 — Locate Scanner & Cache
-- Find the existing scanner script in `.antigravity/` (e.g., `scanner.js`, `scanner.py`).
-- Load `.antigravity/cache.json` to get the list of previously scanned files and their `lastScanned` timestamps.
-- **Fallback**: If the scanner or cache is missing, run `/create_function_diagram` instead.
+## Step 1 — Run Zero-Token Scan & `bodyHash` Diff
+1. Locate `.antigravity/mapper.py` or `.antigravity/mapper.js` (and reuse `"scannerEnv"` from `.antigravity/cache.json`).
+   - **Fallback**: If the engine or `cache.json` is missing, run `/create_function_diagram` instead.
+2. Execute `scan` and `diff` using the saved native/Docker runtime:
+   ```bash
+   python .antigravity/mapper.py scan --root .
+   python .antigravity/mapper.py diff --root .
+   ```
+   *(Or `node .antigravity/mapper.js scan --root .` followed by `diff`.)*
+3. Inspect stdout from `diff`:
+   - Functions whose **line numbers shifted** but whose `bodyHash` is unchanged are handled automatically with **0 LLM tokens**.
+   - If stdout contains `NO_LLM_NEEDED`:
+     - If `auto_shifted > 0` or `deleted > 0`, jump directly to **Step 3 (Render)** to refresh line links with **0 LLM tokens**.
+     - Otherwise, print `"No source code changes detected. DIAGRAM.md is already up to date."` and stop.
 
-## Step 2 — Detect Changed Source Files
-Compare each source code file's last-modified time (or content hash) against the `lastScanned` timestamp in `cache.json`.
-- **Only re-scan files that have changed** (new, modified, or deleted source files).
-- Ignore non-code files: `.md`, `.json`, `.txt`, `.env`, config files, workflow files, the scanner script itself, and `DIAGRAM.md`.
-- If **no source files have changed**, print: "No source code changes detected. DIAGRAM.md is already up to date." and stop — do NOT regenerate DIAGRAM.md.
+## Step 2 — Write Minimal `duty_patch.json` (Only Changed/New Symbols)
+1. Read `.antigravity/need_duty.json`.
+2. Read **only** the files listed in `needFiles` (in parallel if > 1 file).
+3. Write `.antigravity/duty_patch.json` containing **only** the newly added or body-modified `modules` and `symbols` entries:
+   ```json
+   {
+     "modules": {},
+     "symbols": {
+       "backend/tools/search_tool.py::search_web": "Executes web queries via LangSearch or DuckDuckGo with ad filtering, domain anchoring, and brand-entity reranking."
+     }
+   }
+   ```
+   - Every duty must be 1–2 specific sentences explaining purpose, inputs/outputs, and notable side-effects/edge cases.
+   - Generic labels ("Core/Helper Logic", "Executes module-specific logic") are forbidden.
 
-## Step 3 — STRICTLY Native Execution
-Execute the scanner using only the project's native runtime (e.g., `node .antigravity/scanner.js`). Do not call external runtimes (e.g., no `python` in a Node.js project).
-The scanner output is saved to `.antigravity/scan_result.json`.
-
-## Step 4 — Generate Rich Duty Descriptions for Changed Functions
-For each function in changed files (new functions or functions whose line ranges have shifted):
-1. Use `startLine` and `endLine` from the scan result to read **only** that function's source lines via `view_file` with `StartLine`/`EndLine`. Do NOT read the entire file.
-2. Write a concise plain-English description of what the function does. The description MUST:
-   - Be specific — never use a generic category label ("Core/Helper Logic", "Data Access") as the sole description.
-   - Describe purpose, inputs/outputs, and any notable behavior or edge cases.
-   - Be one sentence minimum, two sentences maximum.
-3. Update the function's `duty` field in the cache.
-4. Preserve unchanged functions' existing `duty` descriptions from cache — do not re-read or re-describe them.
-
-## Step 5 — Update Diagram
-Rebuild `DIAGRAM.md` using the merged data (updated functions from scan + preserved data for unchanged functions) and `cache.json` (`scannerEnv` field), following the **mandatory 4-section template**:
-
+## Step 3 — Zero-Token Deterministic Render & Cache Sync
+Run the renderer to merge `duty_patch.json` into `.antigravity/cache.json`, remove deleted entries, update all shifted `#Lstart-Lend` links, and regenerate `DIAGRAM.md` (and `.antigravity/maps/*.md` in 2-tier mode):
+```bash
+python .antigravity/mapper.py render --root .
+# or: node .antigravity/mapper.js render --root .
 ```
-# Project Function Diagram
-
-This diagram represents the functional structure of the project, including function definitions, parameters, and dependency relationships.
-
-## Project Environment
-- **Primary Language**: [e.g., Node.js, Python, Go]
-- **Execution Environment**: [e.g., Docker container `<container_name>`, Local device, Host]
-- **Additional Info**: [Any other necessary context for running the project]
-
-```mermaid
-classDiagram
-    class file_name_js {
-        +functionName(param1, param2)
-        +anotherFunction(param)
-    }
-    class other_file_js {
-        +someFunction()
-    }
-
-    file_name_js --> other_file_js : imports
-\`\`\`
-
-## Function Details
-
-### filename.js
-- [functionName(param1, param2)](file:///absolute/path/to/filename.js#L<start>-L<end>): Plain-English description of what this function does, its inputs/outputs, and any notable behavior.
-
-### other_file.js
-- [someFunction()](file:///absolute/path/to/other_file.js#L<start>-L<end>): Plain-English description.
-```
-
-### Template Rules
-- **Section 1**: `# Project Function Diagram` heading + one summary sentence.
-- **Section 2**: A `## Project Environment` section detailing the primary language and execution environment (derive execution info from `scannerEnv` in `.antigravity/cache.json`).
-- **Section 3**: `classDiagram` Mermaid block — one `class` per file, `+functionName(params)` per function, dependency arrows `module_a --> module_b : imports`.
-- **Section 4**: `## Function Details` — one `### filename.js` per file, each function as a bullet with absolute path + line range link and its rich duty description.
-- **MANDATORY**: All links MUST have line range fragments `#L<start>-L<end>`.
-- **FORBIDDEN**: Generic labels like "Core/Helper Logic" or "Data Access" MUST NOT be the sole duty description.
-
-## Step 6 — Sync Cache
-Write `.antigravity/cache.json` updating entries for changed/new functions and removing entries for deleted functions. Preserve all unchanged entries. Update `lastScanned` timestamps for re-scanned files.
+Confirm concisely to the user which symbols/modules were updated and how many line links were auto-shifted at zero LLM cost.
